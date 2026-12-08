@@ -1,0 +1,19 @@
+{
+  "name": "psmfd-copilot",
+  "owner": {
+    "name": "psmfd"
+  },
+  "plugins": [
+    {
+      "name": "agent-framework-copilot",
+      "version": "1.2.1",
+      "description": "Copilot orchestration, domain agents and session guards",
+      "source": {
+        "source": "github",
+        "repo": "psmfd/copilot-marketplace",
+        "sha": "d57efcc2674577087431d50c96edb3b9938e52f3",
+        "path": "plugins/agent-framework-copilot"
+      }
+    }
+  ]
+}
