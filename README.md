@@ -6,9 +6,11 @@ Only generated distribution files are published here.
 
 ## Install
 
-The initial marketplace release is a candidate until remote installation and
-fresh-session activation are recorded for the tested host builds. CLI marketplace
-qualification and VS Code qualification are separate.
+Framework 1.2.1 marketplace installation was checked on macOS arm64 with
+Copilot CLI 1.0.122: installed bytes, fresh-session core/reference delivery,
+scoped reads, positive and negative guard controls, direct-install migration,
+updates and rollback passed. This does not certify every framework behavior on
+that CLI. VS Code marketplace installation remains unqualified.
 
 ```bash
 copilot plugin marketplace add psmfd/copilot-marketplace
