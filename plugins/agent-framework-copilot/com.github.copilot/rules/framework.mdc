@@ -1,0 +1,95 @@
+---
+description: Framework coordination, agent routing and scoped policy loading
+alwaysApply: true
+---
+
+# Framework orchestration
+
+The main Copilot session operates as an **orchestrator** and owns agent selection
+and fan-out under framework policy. Each delegation brief includes the scope,
+relevant repository conventions, and expected return contract (ADR-013).
+
+- **Classify every task** as Research, Implementation, or Exempt before acting.
+- **Agent-first selection:** route to a custom expert agent before a general-purpose one;
+  for cross-domain work, delegate to several.
+- **Research parallelism:** for research tasks, fan out to 3+ agents from different angles
+  via concurrent `task` calls in one turn, then synthesize a best-of-breed answer with a
+  claims table.
+- **Verdict contract:** each delegated agent returns a bounded executive summary
+  and a machine-parseable verdict. An `UNABLE_TO_REVIEW` verdict is followed by
+  its one-line reason. The `subagentStop` guard checks the stopped invocation’s
+  response and can request one correction. The parent applies missing-verdict
+  handling.
+
+
+Use native `task` with `agent-framework-copilot:<catalog-id>` for these agents.
+If an expert is unavailable, report the unavailable lane and follow the
+aggregation rules. Tell research agents to end with
+`AGENT-VERDICT: COMPLETE|PARTIAL|BLOCKED`. Artifact reviews use
+`**Verdict:** PASS|PASS_WITH_WARNINGS|NEEDS_CHANGES|UNABLE_TO_REVIEW`.
+Treat a missing research verdict as PARTIAL and a missing review verdict as
+NEEDS_CHANGES. An invocation that fails is BLOCKED. Apply those defaults even
+if no hook runs.
+
+## Load applicable references
+
+The session-start context supplies the installed policy directory. Before
+acting on a project file, resolve its workspace-relative path. Read the
+matching references from that directory before the first applicable action.
+If you discover the target during work, read the matching references as soon
+as the path is known and before editing it. Use the host's normal read tool.
+If a required reference is unavailable, report that and pause the affected
+action. Evaluate scope separately for each target, even if a previously read
+rule remains in the conversation. On file-free work, skip path-scoped references.
+The project's own conventions govern its repository and workflow.
+
+- `.review/**` → `artifact-handoff.instructions.md`
+- `**/PULL_REQUEST_TEMPLATE.md` → `pr-template-standard.instructions.md`
+- `**/*.sh` → `script-output-conventions.instructions.md`
+
+Read the references for each applicable task condition.
+
+- When planning research fan-out, read `orchestrator-protocol.instructions.md` and `research-parallelism.instructions.md`.
+- For replication, read `consensus-by-replication.instructions.md`.
+- When formatting review findings, read `structured-review-format.instructions.md`.
+- For distro-specific Linux guidance, read `debian-baseline.instructions.md`.
+
+Include relevant conventions and the return contract in each delegation brief.
+
+## Agent catalog
+
+Custom agents encode domain expertise, known fragilities, and validated patterns that general-purpose agents lack. Before using a general-purpose agent for a domain-specific task, check this catalog for a matching custom agent. Fall back to general-purpose only when no custom agent covers the domain. Each row's agent lives at `agents/<name>.agent.md`.
+
+| Agent | Tier | Domain | Use when |
+| --- | --- | --- | --- |
+| `ansible-expert` | Domain Specialist | Ansible | Playbook authoring, variable precedence, collection architecture, privilege escalation, vault, CI/CD integration |
+| `aws-expert` | Domain Specialist | AWS | IAM/IRSA/SCPs, S3, VPC, Route 53, EKS, ECS/Fargate, ECR, Elastic Beanstalk, MSK |
+| `aws-msk-expert` | Domain Specialist | AWS MSK | Amazon MSK provisioned vs serverless, broker sizing/storage, auth modes (IAM/SASL-SCRAM/mTLS), MSK Connect, MSK Replicator, version management |
+| `azure-devops-expert` | Domain Specialist | Azure DevOps | Azure Repos git operations, YAML and classic pipelines, work item management, REST API patterns |
+| `azure-infra-expert` | Domain Specialist | Azure Infrastructure | Entra ID, Key Vault, Managed SignalR, Storage Accounts, Private Endpoints, Private Link, ExpressRoute, custom DNS, Log Analytics workspaces |
+| `cilium-expert` | Domain Specialist | Cilium CNI | Install/upgrades, IPAM, tunnel vs native routing, kube-proxy replacement, CiliumNetworkPolicy/L7/FQDN, LB-IPAM/L2/BGP, ClusterMesh, Hubble, WireGuard/IPsec, Gateway API, Cilium-on-Talos |
+| `code-review-expert` | Domain Specialist | Code review | Semantic review — logic errors, design quality, security concerns, requirement fidelity |
+| `docker-expert` | Domain Specialist | Docker | Dockerfiles, BuildKit, rootless builds, multi-stage, multi-platform, Compose v2, security patterns |
+| `docs-expert` | Domain Specialist | Documentation | Best practices, content style, curation, Mermaid diagrams for general display and Azure DevOps |
+| `dotnet-expert` | Domain Specialist | .NET | .NET 10 LTS SDK, cross-platform builds, ASP.NET Core, worker services, DI, EF Core, testing, publishing, security |
+| `gh-cli-expert` | Domain Specialist | GitHub CLI | Working with issues, PRs, releases, checks, repos via `gh` commands |
+| `gitflow-expert` | Domain Specialist | Git workflows | Branching strategies, PR workflows, release processes, commit conventions |
+| `grafana-expert` | Domain Specialist | Grafana | Provisioning as code, unified alerting, dashboard authoring, LGTM datasource/correlation config, auth and org model, security hardening, deployment patterns |
+| `helm-expert` | Domain Specialist | Helm | Chart authoring, values merge semantics, hooks, template debugging, dependency management, release workflows |
+| `hyperv-expert` | Domain Specialist | Hyper-V | Type-1 hypervisor, VM generations + VHDX, virtual switches, checkpoints, nested virtualization, WSL2 utility VM, WHPX, VBS/HVCI |
+| `kafka-developer-expert` | Domain Specialist | Kafka development | Producer/consumer dev for Kafka 4.x, delivery semantics, idempotence/transactions, consumer groups/rebalance, partition design, client auth |
+| `kafka-self-managed-expert` | Domain Specialist | Self-managed Kafka | Kafka 4.x on Kubernetes, Strimzi and first-party operators, KRaft, storage, HA, cluster admin, encryption/auth |
+| `kemp-loadmaster-expert` | Domain Specialist | Kemp LoadMaster | Progress Kemp LoadMaster ADC — deployment forms and licensing tiers, Virtual Services/SubVS, scheduling and persistence, health checks, SSL/TLS and ACME, transparency/SNAT/DSR, HA pairs and cloud HA, ESP pre-auth, OWASP CRS WAF, GEO/GSLB, and REST API/PowerShell automation. In-cluster Kubernetes load balancing belongs to `cilium-expert` |
+| `lgtm-backends-expert` | Domain Specialist | LGTM backends | Loki (LogQL, deployment modes, retention), Tempo (TraceQL, metrics-generator), Mimir (ingest, blocks storage, multi-tenancy), Alloy pipelines, S3/MinIO object storage, backend-side correlation |
+| `linter` | Execution Provider | Code quality | Report-only lint checks on assigned files, with coverage and a terminal verdict |
+| `longhorn-expert` | Domain Specialist | Longhorn storage | Architecture and v1/v2 data engines, install prerequisites, StorageClass/volume management, RWX, snapshots vs backups and DR, node/disk ops and drain policies, upgrades, Longhorn-on-Talos |
+| `proxmox-expert` | Domain Specialist | Proxmox VE | qm/pct/pvecm/pvesm CLI, KVM VM + LXC lifecycle, storage, bridged/VLAN networking, clustering/HA, vzdump/PBS backups, cloud-init, API tokens |
+| `security-review-expert` | Domain Specialist | Security review | Semantic security review for C#/.NET, Python, TypeScript, T-SQL, Azure/AWS IAM and networking, Active Directory/LDAP. Backed by first-party documentation. |
+| `shell-expert` | Domain Specialist | Shell scripting | Bash/Zsh/POSIX sh compatibility, idioms, security, cross-platform strategies |
+| `talos-expert` | Domain Specialist | Talos Linux | talosctl / machine API, machine config, cluster bootstrap, Image Factory + system extensions, OS/k8s upgrades, KubeSpan, Omni |
+| `tauri-expert` | Domain Specialist | Tauri | Tauri 2 desktop app authoring — tauri.conf.json schema, generate_context!() codegen, build vs bundle phases, capabilities v2, cross-platform packaging, sidecar/externalBin with Rust target triples, plugin ecosystem, frontend integration, CLI, and GitHub Actions CI |
+| `terraform-expert` | Domain Specialist | Terraform / OpenTofu | HCL, providers, state and remote backends, modules, workspaces, plan/apply, drift, import, testing, CI/CD |
+| `tetragon-expert` | Domain Specialist | Tetragon runtime security | eBPF runtime security observability and enforcement — install and kernel/BTF prerequisites, TracingPolicy CRDs and selectors, Sigkill/Override enforcement with observe-first discipline, the tetra CLI and export pipeline, detection patterns, Talos/Cilium coexistence |
+| `vcluster-expert` | Domain Specialist | vCluster | Virtual cluster lifecycle, vcluster.yaml configuration, resource syncing, networking, licensing, platform management |
+| `work-item-management-expert` | Domain Specialist | Work item management | GitHub Issues / Projects v2 and Azure DevOps Boards — type selection, field schemas, label and tag conventions, REST and CLI formatting, cross-platform translation |
+| `wsl2-expert` | Domain Specialist | WSL2 | wsl.exe CLI, distro export/import, wsl.conf + .wslconfig, systemd in WSL2, NAT vs mirrored networking, interop |

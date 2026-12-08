@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -I \"${PLUGIN_ROOT}/scripts/plugin-session-context.py\"",
+        "timeoutSec": 5
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": "bash \"${PLUGIN_ROOT}/scripts/session-secrets-guard.sh\"",
+        "timeoutSec": 10
+      },
+      {
+        "type": "command",
+        "command": "bash \"${PLUGIN_ROOT}/scripts/bash-destructive-guard.sh\"",
+        "timeoutSec": 10
+      },
+      {
+        "type": "command",
+        "command": "bash \"${PLUGIN_ROOT}/scripts/session-gh-identity-guard.sh\"",
+        "timeoutSec": 10
+      }
+    ],
+    "subagentStop": [
+      {
+        "type": "command",
+        "command": "bash \"${PLUGIN_ROOT}/scripts/subagent-verdict-guard.sh\" --plugin",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}
