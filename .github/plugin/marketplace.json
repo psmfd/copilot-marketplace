@@ -6,12 +6,12 @@
   "plugins": [
     {
       "name": "agent-framework-copilot",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "description": "Copilot orchestration, domain agents and session guards",
       "source": {
         "source": "github",
         "repo": "psmfd/copilot-marketplace",
-        "sha": "1875a0e9e5960bfcfd4dd89c034e511e515f48ea",
+        "sha": "d6b67e777922a152594888753f44f4e1eed13985",
         "path": "plugins/agent-framework-copilot"
       }
     }
