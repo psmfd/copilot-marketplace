@@ -2,7 +2,7 @@
 
 **Enforcement:** self-report only
 
-This rule is mandatory, not advisory, when the conditions below are met. It is the **convergence** fan-out shape; [`research-parallelism.instructions.md`](research-parallelism.instructions.md) is the complementary **divergence** shape. The two are distinct and composable — replication is not a substitute for the divergence minimum. See the Fan-Out Shapes and Aggregation Policy table in [orchestrator-protocol.instructions.md](orchestrator-protocol.instructions.md) for how this shape compares to divergence and multi-reviewer commands.
+This rule is mandatory, not advisory, when the conditions below are met. It is the **convergence** fan-out shape; [`research-parallelism.instructions.md`](research-parallelism.instructions.md) is the complementary **divergence** shape. The two are distinct and composable — replication cannot supply a missing domain perspective. See the Fan-Out Shapes and Aggregation Policy table in [orchestrator-protocol.instructions.md](orchestrator-protocol.instructions.md) for how this shape compares to divergence and multi-reviewer commands.
 
 ## When This Rule Applies
 
@@ -106,4 +106,6 @@ Replication runs extend the standard Agent Efficacy Report (defined in `research
 
 ## Relationship to Research Parallelism
 
-Divergence fans out to DIFFERENT agents for complementary perspectives; replication fans out to the SAME agent for a convergence signal. `research-parallelism.instructions.md`'s rule that "the same agent invoked twice does NOT count as two agents" governs the divergence minimum-of-three count only — it does not prohibit replication, which is this separate, deliberately-chosen shape with its own applicability test. The shapes compose: a divergence phase may identify the right agent for a critical judgement, then replication validates that agent's conclusion. When both run in one workflow, produce a separate Agent Efficacy Report block for each.
+Ordinary research may identify a critical judgment for replication.
+Report its findings separately from the replication report above. Repeating
+the same prompt cannot supply a different domain's evidence.
