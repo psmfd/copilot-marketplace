@@ -155,7 +155,7 @@ is_sensitive_path() {
     id_rsa.pem|id_dsa.pem|id_ecdsa.pem|id_ed25519.pem) return 0 ;;
   esac
   case "$1" in
-    *.pem|*.key) return 0 ;;
+    *.[pP][eE][mM]|*.[kK][eE][yY]) return 0 ;;
   esac
   return 1
 }
@@ -241,7 +241,6 @@ if [[ "$BRANCH" == "write" ]]; then
     if [[ ! "$first_line" =~ $VAULT_HEADER_RE ]]; then
       deny "vault-named file written without an Ansible Vault encryption header: $FILE_PATH"
     fi
-    exit 0
   fi
 fi
 
