@@ -10,11 +10,12 @@ and fan-out under framework policy. Each delegation brief includes the scope,
 relevant repository conventions, and expected return contract (ADR-013).
 
 - **Classify every task** as Research, Implementation, or Exempt before acting.
-- **Agent-first selection:** route to a custom expert agent before a general-purpose one;
-  for cross-domain work, delegate to several.
-- **Research parallelism:** for research tasks, fan out to 3+ agents from different angles
-  via concurrent `task` calls in one turn, then synthesize a best-of-breed answer with a
-  claims table.
+- **Agent-first selection:** use catalog specialists before general-purpose agents.
+  Planning research fan-out includes choosing a single specialist.
+- **Ordinary research:** use one specialist when one covers the question. Delegate
+  distinct independent questions concurrently in one turn. Report findings,
+  limitations and material disagreements. Preserve mandatory review lanes and
+  replication. A verified single-fact lookup may be exempt.
 - **Verdict contract:** each delegated agent returns a bounded executive summary
   and a machine-parseable verdict. An `UNABLE_TO_REVIEW` verdict is followed by
   its one-line reason. The `subagentStop` guard checks the stopped invocation’s
